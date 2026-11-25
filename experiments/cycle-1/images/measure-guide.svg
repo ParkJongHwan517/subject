@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="760" viewBox="0 0 640 760" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <rect width="640" height="760" fill="#ffffff"/>
+  <text x="320" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#222">바지 재는 곳 5군데 (펴서 눕힌 상태, 앞면)</text>
+
+  <!-- 바지 -->
+  <g transform="translate(150,70)" fill="#f2f2f2" stroke="#333" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M110,40 L290,40 L308,110 L295,560 L215,560 L200,250 L185,560 L105,560 L92,110 Z"/>
+    <path d="M110,40 L290,40 L290,70 L110,70 Z" fill="#e4e4e4"/>
+    <path d="M200,70 L200,200" fill="none" stroke="#777" stroke-width="1.5"/>
+    <path d="M200,200 Q178,205 176,185" fill="none" stroke="#777" stroke-width="1.5"/>
+  </g>
+
+  <!-- 1 허리 단면 -->
+  <g stroke="#d6336c" stroke-width="3" fill="#d6336c">
+    <line x1="260" y1="100" x2="440" y2="100"/>
+    <path d="M260,100 l10,-6 v12 z M440,100 l-10,-6 v12 z" stroke="none"/>
+  </g>
+  <circle cx="350" cy="78" r="15" fill="#d6336c"/>
+  <text x="350" y="84" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+
+  <!-- 2 총장 -->
+  <g stroke="#1c7ed6" stroke-width="3" fill="#1c7ed6">
+    <line x1="215" y1="110" x2="215" y2="630"/>
+    <path d="M215,110 l-6,10 h12 z M215,630 l-6,-10 h12 z" stroke="none"/>
+    <line x1="205" y1="110" x2="260" y2="110" stroke-width="1.5"/>
+    <line x1="205" y1="630" x2="260" y2="630" stroke-width="1.5"/>
+  </g>
+  <circle cx="190" cy="370" r="15" fill="#1c7ed6"/>
+  <text x="190" y="376" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+
+  <!-- 3 허벅지 -->
+  <g stroke="#2f9e44" stroke-width="3" fill="#2f9e44">
+    <line x1="244" y1="332" x2="350" y2="332"/>
+    <path d="M244,332 l10,-6 v12 z M350,332 l-10,-6 v12 z" stroke="none"/>
+  </g>
+  <circle cx="297" cy="310" r="15" fill="#2f9e44"/>
+  <text x="297" y="316" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+
+  <!-- 4 밑위 -->
+  <g stroke="#f08c00" stroke-width="3" fill="#f08c00">
+    <line x1="395" y1="110" x2="395" y2="320"/>
+    <path d="M395,110 l-6,10 h12 z M395,320 l-6,-10 h12 z" stroke="none"/>
+    <line x1="350" y1="320" x2="395" y2="320" stroke-width="1.5" stroke-dasharray="4 3"/>
+  </g>
+  <circle cx="420" cy="215" r="15" fill="#f08c00"/>
+  <text x="420" y="221" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+
+  <!-- 5 밑단 -->
+  <g stroke="#7048e8" stroke-width="3" fill="#7048e8">
+    <line x1="255" y1="652" x2="335" y2="652"/>
+    <path d="M255,652 l10,-6 v12 z M335,652 l-10,-6 v12 z" stroke="none"/>
+  </g>
+  <circle cx="295" cy="680" r="15" fill="#7048e8"/>
+  <text x="295" y="686" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+
+  <!-- 설명 -->
+  <g font-size="15" fill="#222">
+    <text x="470" y="104"><tspan font-weight="bold" fill="#d6336c">1 허리</tspan> 단면</text>
+    <text x="470" y="124" font-size="13" fill="#555">밴드 윗부분 끝~끝 (가로)</text>
+    <text x="40" y="300"><tspan font-weight="bold" fill="#1c7ed6">2 총장</tspan></text>
+    <text x="40" y="320" font-size="13" fill="#555">허리 맨 위~밑단 끝</text>
+    <text x="40" y="338" font-size="13" fill="#555">(한쪽 옆선 따라)</text>
+    <text x="470" y="336"><tspan font-weight="bold" fill="#2f9e44">3 허벅지</tspan> 단면</text>
+    <text x="470" y="356" font-size="13" fill="#555">가랑이 만나는 곳 바로 아래,</text>
+    <text x="470" y="374" font-size="13" fill="#555">바깥 옆선까지 수평으로</text>
+    <text x="448" y="205"><tspan font-weight="bold" fill="#f08c00">4 밑위</tspan></text>
+    <text x="448" y="225" font-size="13" fill="#555">가랑이 만나는 점~</text>
+    <text x="448" y="243" font-size="13" fill="#555">허리 맨 위 (앞쪽)</text>
+    <text x="470" y="684"><tspan font-weight="bold" fill="#7048e8">5 밑단</tspan> 단면</text>
+    <text x="470" y="704" font-size="13" fill="#555">밑단 입구 끝~끝</text>
+  </g>
+  <text x="320" y="740" font-size="14" text-anchor="middle" fill="#555">잡아당기지 말고 평평하게 펴서 / 단위 cm / 한쪽 다리만 재면 돼</text>
+</svg>
