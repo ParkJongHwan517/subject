@@ -13,7 +13,8 @@
 | [04-sheet-guide.md](04-sheet-guide.md) | 후보 시트 구성, 후보 확인하는 법 |
 | [05-result-message.md](05-result-message.md) | 결과 보낼 때 메시지 틀 |
 | [candidates.csv](candidates.csv) | 후보 바지 14개(29CM) 사이즈표, 재고 |
-| [compare.py](compare.py) | 응답 CSV로 후보 고르고 지표 계산 |
+| [compare.py](compare.py) | 응답 CSV로 후보 고르고 지표 계산, results.md 생성 |
+| results.md | 결과 요약 (응답 받은 뒤 생성, 이름·연락처 없음) |
 
 ## 진행
 
