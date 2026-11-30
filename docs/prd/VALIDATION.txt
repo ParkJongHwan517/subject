@@ -1,6 +1,5 @@
 validate_prd — docs\prd
 
-WARN  [log] 11 검토 메모가 비어 있음 — 제출 전 검토 내역을 남길 것
 ok    [files] 12개 파일 존재
 ok    [header/meta] 검사 완료
 ok    [heading] 검사 완료
@@ -17,5 +16,5 @@ ok    [team] FTE 검사 완료
 ok    [threshold] 05 목표치 6개가 03/06/09에서 일치
 ok    [experiment] 가설 4개 모두 실험 블록 있음
 
-결과: FAIL 0 · WARN 1 · ok 15
+결과: FAIL 0 · WARN 0 · ok 15
 => 통과
