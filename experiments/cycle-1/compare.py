@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import csv
 import statistics
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -41,7 +41,7 @@ F1 = {
     "usual_fit": "평소 사이즈로 사면",
     "misfit": "어디가 안 맞아",
     "fit": "핏을 한 줄로",
-    "time": "딴짓한 시간",
+    "time": "걸렸",
     "difficulty": "얼마나 어려웠어",
     "confusing": "헷갈리거나",
     "alt": "다른 방법",
@@ -134,6 +134,22 @@ def load_candidates(path: Path) -> list[dict]:
     return out
 
 
+def parse_time(text: str) -> datetime | None:
+    """구글 시트 타임스탬프 '2026. 12. 3 오후 6:38:24' 형식."""
+    try:
+        y, m, d, ampm, clock = text.replace(".", " ").split()
+        h, mi, sec = (int(x) for x in clock.split(":"))
+        h = h % 12 + (12 if ampm == "오후" else 0)
+        return datetime(int(y), int(m), int(d), h, mi, sec)
+    except ValueError:
+        return None
+
+
+def looks_like_circumference(ref: dict) -> bool:
+    """허리 단면이 55cm를 넘으면 둘레로 잰 것으로 본다 (가이드: 단면이면 보통 35~45cm)."""
+    return ref["허리"] is not None and ref["허리"] > 55
+
+
 # ---------------------------------------------------------------- 폼 1
 
 def analyze_form1(path: Path, cands: list[dict], top: int):
@@ -167,12 +183,17 @@ def analyze_form1(path: Path, cands: list[dict], top: int):
             "alt_reason": get(r, c["alt_reason"]),
             "ref": ref,
             "complete": all(v is not None for v in ref.values()),
+            "at": parse_time(r[0]),
         }
         people.append(p)
 
         if not p["complete"]:
             send_lines.append(f"[{code}] {p['name'] or '(이름 없음)'}: 기준 바지 5항목이 다 안 채워짐")
             continue
+        if looks_like_circumference(ref):
+            # 원본은 그대로 두고, 후보 비교에만 반으로 나눠 쓴다
+            ref = {k: (v / 2 if k in ("허리", "허벅지", "밑단") else v) for k, v in ref.items()}
+            send_lines.append(f"[{code}] 주의: 허리·허벅지·밑단을 둘레로 잰 것으로 보여 2로 나눠 비교함. 본인한테 확인 후 보낼 것")
         best: dict[str, dict] = {}
         for cand in cands:
             diffs = {k: cand[k] - ref[k] for k in ITEMS}
@@ -215,7 +236,8 @@ def analyze_form2(path: Path, name_to_code: dict[str, str]):
 
 # ---------------------------------------------------------------- 요약 쓰기
 
-def write_results(out: Path, people: list[dict], invited: int | None, form2: list[dict] | None) -> list[str]:
+def write_results(out: Path, people: list[dict], invited: int | None, form2: list[dict] | None,
+                  deadline: datetime | None = None) -> list[str]:
     n = len(people)
     done = [p for p in people if p["complete"]]
     times = [p["time"] for p in done if p["time"] is not None]
@@ -252,6 +274,34 @@ def write_results(out: Path, people: list[dict], invited: int | None, form2: lis
         L.append("")
         L.append("가이드 받은 사람이 5명 미만이라 06 E1 규칙대로 결정 보류")
     L.append("")
+
+    late = [p for p in people if deadline and p["at"] and p["at"] > deadline]
+    wrong = [p for p in done if looks_like_circumference(p["ref"])]
+    if late or wrong:
+        L.append("## 결과 읽을 때 주의")
+        L.append("")
+        if late:
+            on = [p for p in people if p not in late]
+            on_done = [p for p in on if p["complete"]]
+            on_times = [p["time"] for p in on_done if p["time"] is not None]
+            on_fail = sum(1 for p in on if p["fail"] == "예")
+            codes = ", ".join(f"{p['code']}({p['at']:%m/%d %H:%M})" for p in late)
+            L.append(f"- 마감({deadline:%m/%d %H:%M}) 뒤에 들어온 응답: {codes}. 위 표에는 포함함")
+            parts = []
+            if invited:
+                m2 = len(on_done) / invited
+                parts.append(f"M2 {len(on_done)}/{invited} = {m2:.0%} ({judge(m2, M2_PASS, M2_FAIL)})")
+            if on_times:
+                m7 = statistics.median(on_times)
+                parts.append(f"M7 {m7:g}분 ({judge(m7, M7_PASS, M7_FAIL, False)})")
+            if on:
+                m1 = on_fail / len(on)
+                parts.append(f"M1 {on_fail}/{len(on)} = {m1:.0%} ({judge(m1, M1_PASS, M1_FAIL)})")
+            L.append("- 마감 안 응답만 따로 계산하면: " + ", ".join(parts))
+        for p in wrong:
+            L.append(f"- {p['code']}: 허리·허벅지·밑단을 단면이 아니라 둘레로 잰 것으로 보임 (허리 {p['ref']['허리']:g}cm). "
+                     "입력 완료로는 세지만 값은 그대로 쓸 수 없음. 가이드의 단면 설명이 전달되지 않은 사례 (R2)")
+        L.append("")
 
     L.append("## 응답자별")
     L.append("")
@@ -321,6 +371,7 @@ def main() -> None:
     ap.add_argument("--candidates", type=Path, default=HERE / "candidates.csv")
     ap.add_argument("--invited", type=int, default=None, help="폼 링크를 받은 사람 수 (M2 분모)")
     ap.add_argument("--form2", type=Path, default=None, help="폼 2 응답 CSV (있으면)")
+    ap.add_argument("--deadline", type=datetime.fromisoformat, default=datetime(2026, 12, 1, 23, 59, 59), help="응답 마감")
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--out", type=Path, default=HERE / "results.md")
     ap.add_argument("--send", type=Path, default=HERE / "raw" / "send-list.txt")
@@ -331,7 +382,7 @@ def main() -> None:
     name_to_code = {p["name"]: p["code"] for p in people if p["name"]}
     form2 = analyze_form2(args.form2, name_to_code) if args.form2 else None
 
-    console = write_results(args.out, people, args.invited, form2)
+    console = write_results(args.out, people, args.invited, form2, args.deadline)
     args.send.parent.mkdir(parents=True, exist_ok=True)
     args.send.write_text("\n".join(send_lines), encoding="utf-8")
 
