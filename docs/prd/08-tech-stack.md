@@ -25,13 +25,25 @@ flowchart LR
 
 | 계층 | 선택 | 선택 근거 (MVP 관점) | 검토한 대안 | 월 비용 (예상) | 리스크 / 전환 조건 |
 |---|---|---|---|---|---|
-| 프론트엔드 | MS0~MS1 구글 폼, MS2부터 HTML/CSS/JS 웹 폼 | ①④ 폼은 당일 배포되고 HTML/JS는 이미 아는 스택 | Next.js — 쓸 이유 없음(기능이 폼 하나), Softr — 이벤트 제약 | 0원 예상. 공식 요금 페이지 미확인 | 폼 응답 시각이 부정확하면 웹 폼을 앞당김 |
-| 백엔드 / API | MS0~MS1 없음(운영자가 시트에서 수동 계산), MS2부터 FastAPI + `fit/compare.py` | ①④ 비교 로직이 이미 구현·테스트됨(12개 통과). MS1에서는 가치만 보면 됨 | Node/NestJS — 이미 아는 Python이 아님 | 0원 예상. 호스팅은 아래 행. 가격 미확인 | 수동 비교 건당 15분 초과 시 MS2를 앞당김 |
-| 데이터 | MS0~MS1 구글 시트(기준 바지 입력, 후보 바지 10~12개 사이즈표, 응답), MS2부터 Supabase Postgres | ② 시트는 즉시, Supabase는 ADR-0001 결정. 스키마(reference_clothes, products, product_sizes) 설계 완료 | Firebase — 집계 쿼리 불리, PocketBase — 커뮤니티 작음 | 0원 예상(무료 티어 가정). 한도·가격 미확인 | 시트 행이 100을 넘거나 동시 입력이 늘면 이전 |
-| 인증 | MS0~MS1 없음(사용자 코드 A, B…), MS2부터 Supabase Auth | ⑤ 10명 규모에 가입 절차는 입력 수고만 늘려 H3를 오염시킨다 | 자체 인증 — 시간 낭비, 소셜 로그인 — 개인정보 범위 확대 | 0원 예상. 미확인 | 웹 폼에서 사용자별 기준 옷 저장이 필요해지면(MS2) |
-| 호스팅 / 배포 | MS0~MS1 없음, MS2부터 GitHub Pages(정적) + FastAPI 무료 호스팅 후보 | ⑤ 무료 티어에서 시작, 저장소는 이미 GitHub | Vercel — 정적+API 가능하나 Python 서버리스 제약 확인 필요 | 0원 예상. 무료 호스팅 한도 변동이 잦아 확인 필요 | 무료 한도로 부족하면 월 5만원 가정 예산 안에서 유료 |
-| 분석 · 실험 | 구글 시트 수동 기록 (이벤트 이름은 05와 동일) | ② 사용자 10명 안팎에 분석 도구는 과함. 이벤트 이름만 맞춰 두면 나중에 옮기기 쉽다 | PostHog — 이벤트·Feature Flag 한 도구지만 설치 비용 | 0원 | 사용자 50명 초과 또는 시트 집계에 하루 30분 초과 시 도입 |
-| CI/CD | GitHub Actions (기존 ci.yml, pipeline.yml, 이 저장소의 validate-prd.yml) | ④ 이미 쓰고 있다. PRD 검증도 같은 곳에서 돈다 | 로컬 스크립트만 — 재현성 낮음 | 0원 (공개 저장소 무료 한도, 미확인) | 분당 한도 초과 시 캐시·변경 파일 감지로 줄임(이미 적용) |
+| 프론트엔드 | MS0~MS1 구글 폼, MS2부터 HTML/CSS/JS 웹 폼 | ①④ 폼은 당일 배포되고 HTML/JS는 이미 아는 스택 | Next.js — 쓸 이유 없음(기능이 폼 하나), Softr — 이벤트 제약 | 0원. 구글 폼은 개인 계정으로 결제 없이 만들어 씀(요금 페이지에서 개인 계정 조건 문구는 확인 못 함). GitHub Pages 한도는 아래 S2 | 폼 응답 시각이 부정확하면 웹 폼을 앞당김 |
+| 백엔드 / API | MS0~MS1 없음(운영자가 시트에서 수동 계산), MS2부터 FastAPI + `fit/compare.py` | ①④ 비교 로직이 이미 구현·테스트됨(12개 통과). MS1에서는 가치만 보면 됨 | Node/NestJS — 이미 아는 Python이 아님 | 0원. Render 무료 웹 서비스 $0, 월 750 인스턴스 시간, 15분 유휴 시 중지 (S4) | 수동 비교 건당 15분 초과 시 MS2를 앞당김 |
+| 데이터 | MS0~MS1 구글 시트(기준 바지 입력, 후보 바지 10~12개 사이즈표, 응답), MS2부터 Supabase Postgres | ② 시트는 즉시, Supabase는 ADR-0001 결정. 스키마(reference_clothes, products, product_sizes) 설계 완료 | Firebase — 집계 쿼리 불리, PocketBase — 커뮤니티 작음 | 0원. Supabase Free $0, 프로젝트당 DB 500MB, 1주 비활성 시 일시정지 (S1) | 1주 안 쓰면 일시정지(S1). 시트 행이 100을 넘거나 동시 입력이 늘면 이전 |
+| 인증 | MS0~MS1 없음(사용자 코드 A, B…), MS2부터 Supabase Auth | ⑤ 10명 규모에 가입 절차는 입력 수고만 늘려 H3를 오염시킨다 | 자체 인증 — 시간 낭비, 소셜 로그인 — 개인정보 범위 확대 | 0원. Supabase Free MAU 50,000 (S1) | 웹 폼에서 사용자별 기준 옷 저장이 필요해지면(MS2) |
+| 호스팅 / 배포 | MS0~MS1 없음, MS2부터 GitHub Pages(정적) + FastAPI 무료 호스팅 후보 | ⑤ 무료 티어에서 시작, 저장소는 이미 GitHub | Vercel — 정적+API 가능하나 Python 서버리스 제약 확인 필요 | 0원. GitHub Pages 사이트 1GB, 월 대역폭 100GB(소프트) (S2). Render 무료는 S4 | GitHub Pages는 상업 목적 사이트 사용을 제한한다(S2). 어필리에이트를 붙이면 호스팅을 옮겨야 함. Render 무료는 첫 요청이 느림(재기동 약 1분) |
+| 분석 · 실험 | 구글 시트 수동 기록 (이벤트 이름은 05와 동일) | ② 사용자 10명 안팎에 분석 도구는 과함. 이벤트 이름만 맞춰 두면 나중에 옮기기 쉽다 | PostHog — 이벤트·Feature Flag 한 도구지만 설치 비용 | 0원. 시트 수동 기록. 도입 시 PostHog Free 월 100만 이벤트 (S5) | 사용자 50명 초과 또는 시트 집계에 하루 30분 초과 시 도입 |
+| CI/CD | GitHub Actions (기존 ci.yml, pipeline.yml, 이 저장소의 validate-prd.yml) | ④ 이미 쓰고 있다. PRD 검증도 같은 곳에서 돈다 | 로컬 스크립트만 — 재현성 낮음 | 0원. 공개 저장소의 표준 러너는 무료, 비공개 저장소는 플랜 포함 한도 안에서 (S3) | 분당 한도 초과 시 캐시·변경 파일 감지로 줄임(이미 적용) |
+
+### 요금·한도 출처 (공식 페이지, 2026-12-03 확인)
+
+- S1 Supabase: Free $0, DB 500MB, MAU 50,000, 무료 활성 프로젝트 2개, 1주 비활성 시 일시정지. https://supabase.com/pricing
+- S2 GitHub Pages: 사이트 1GB, 소프트 대역폭 100GB/월, 상업 목적 사용 제한. https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+- S3 GitHub Actions: 공개 저장소 표준 러너 무료, 비공개는 플랜 포함 한도. https://docs.github.com/en/billing/concepts/product-billing/github-actions
+- S4 Render: 무료 웹 서비스 $0, 512MB, 750시간/월, 15분 유휴 시 중지, 무료 Postgres는 30일 만료. https://render.com/pricing , https://render.com/docs/free
+- S5 PostHog: Free $0, 제품 분석 월 100만 이벤트. https://posthog.com/pricing
+- S6 Vercel (대안): Hobby $0, 사용량 상한 초과 구매 불가. https://vercel.com/pricing
+- S7 Firebase (대안): Spark 무료, Firestore 저장 1GiB, 읽기 5만/일. https://firebase.google.com/pricing
+
+요금은 바뀔 수 있으므로 MS2에서 실제로 쓰기 전에 다시 확인한다. 구글 폼·시트의 개인 계정 무료 조건은 요금 페이지에서 문구를 확인하지 못했다.
 
 ### ADR-1: MS0~MS1은 코드 없이 구글 폼과 시트로 간다
 - 상황: 상품 실측 데이터를 공식 API로 얻기 어렵고(도매꾹 API는 실측 미제공), 사용자 쪽 입력 수고(H3)가 가장 위험한 가설이다.
